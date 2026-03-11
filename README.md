@@ -1,59 +1,267 @@
-# NgRx
+# NgRx State Management in Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.1.
+![Angular](https://img.shields.io/badge/Angular-Framework-red)
+![NgRx](https://img.shields.io/badge/NgRx-State%20Management-purple)
+![RxJS](https://img.shields.io/badge/RxJS-Reactive%20Programming-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-Language-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Development server
+---
 
-To start a local development server, run:
+# Overview
 
-```bash
-ng serve
+**NgRx** is a reactive state management library for Angular applications inspired by the Redux pattern.
+It helps manage application state in a **predictable, scalable, and maintainable way** using a centralized store and unidirectional data flow.
+
+NgRx is built on top of **RxJS**, making it ideal for handling asynchronous data streams in modern Angular applications.
+
+---
+
+# Why Use NgRx
+
+NgRx is commonly used in **large-scale Angular applications** where managing shared state becomes complex.
+
+Benefits include:
+
+* Centralized state management
+* Predictable state updates
+* Improved debugging using Redux DevTools
+* Better code organization
+* Scalable architecture for enterprise applications
+
+---
+
+# NgRx Core Concepts
+
+NgRx is built around five main concepts:
+
+* Store
+* Actions
+* Reducers
+* Selectors
+* Effects
+
+Each concept plays a specific role in managing application state.
+
+---
+
+# NgRx Architecture
+
+NgRx follows a **unidirectional data flow architecture**.
+
+Component
+↓
+Dispatch Action
+↓
+Effect (API Call)
+↓
+Reducer
+↓
+Store Update
+↓
+Selector
+↓
+Component UI Update
+
+This predictable flow ensures easier debugging and state tracking.
+
+---
+
+# Store
+
+The **Store** is a centralized container that holds the entire state of the application.
+
+Example State:
+
+```ts
+{
+  users: [],
+  products: [],
+  cart: []
+}
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Example usage:
 
-## Code scaffolding
+```ts
+constructor(private store: Store) {}
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+this.store.dispatch(loadUsers());
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
+# Actions
+
+Actions represent events that describe **what happened in the application**.
+
+Example:
+
+```ts
+import { createAction } from '@ngrx/store';
+
+export const loadUsers = createAction('[Users] Load Users');
 ```
 
-## Building
+Action with payload:
 
-To build the project run:
-
-```bash
-ng build
+```ts
+export const addToCart = createAction(
+  '[Cart] Add Item',
+  props<{ product: any }>()
+);
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
+# Reducers
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Reducers are **pure functions** that determine how the state changes when an action is dispatched.
 
-```bash
-ng test
+Example:
+
+```ts
+export const usersReducer = createReducer(
+  initialState,
+  on(loadUsersSuccess, (state, { users }) => ({
+    ...state,
+    users
+  }))
+);
 ```
 
-## Running end-to-end tests
+Reducer Rules:
 
-For end-to-end (e2e) testing, run:
+* Must be a pure function
+* No API calls
+* No side effects
+* Must not mutate the original state
 
-```bash
-ng e2e
+---
+
+# Selectors
+
+Selectors are used to retrieve data from the store.
+
+Example:
+
+```ts
+export const selectUsers = createSelector(
+  selectUserState,
+  (state) => state.users
+);
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Component usage:
 
-## Additional Resources
+```ts
+this.users$ = this.store.select(selectUsers);
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+---
+
+# Effects
+
+Effects handle **side effects** such as:
+
+* API calls
+* HTTP requests
+* Navigation
+* Local storage operations
+
+Example:
+
+```ts
+loadUsers$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(loadUsers),
+    switchMap(() =>
+      this.userService.getUsers().pipe(
+        map(users => loadUsersSuccess({ users }))
+      )
+    )
+  )
+);
+```
+
+---
+
+# NgRx Installation
+
+Install NgRx Store:
+
+```bash
+ng add @ngrx/store
+```
+
+Install Effects:
+
+```bash
+ng add @ngrx/effects
+```
+
+Install DevTools:
+
+```bash
+ng add @ngrx/store-devtools
+```
+
+---
+
+# Recommended Project Structure
+
+```
+src/app/store
+
+actions/
+  user.actions.ts
+
+reducers/
+  user.reducer.ts
+
+effects/
+  user.effects.ts
+
+selectors/
+  user.selectors.ts
+
+state/
+  app.state.ts
+```
+
+---
+
+# Best Practices
+
+* Keep reducers pure
+* Use selectors to access store data
+* Split large stores into feature modules
+* Avoid deeply nested state objects
+* Use Effects for API calls
+
+---
+
+# When to Use NgRx
+
+NgRx is best suited for:
+
+* Enterprise Angular applications
+* Applications with complex state
+* Large development teams
+* Applications requiring predictable state management
+
+---
+
+# When Not to Use NgRx
+
+NgRx may be unnecessary for:
+
+* Small Angular projects
+* Simple CRUD applications
+* Apps with minimal shared state
+
+In such cases, Angular **Services or Signals** may be sufficient.
+
+---
+
+
